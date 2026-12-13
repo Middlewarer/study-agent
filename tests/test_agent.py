@@ -123,6 +123,14 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(result["status"], "limit_reached")
         self.assertEqual(model.histories, [])
 
+    def test_R02_late_provider_answer_is_discarded(self):
+        ticks = iter([0, 0, 26])
+        model = ScriptedModel(final())
+        result = Agent(self.kb, model, clock=lambda: next(ticks)).answer("индекс")
+        self.assertEqual(result["status"], "limit_reached")
+        self.assertEqual(result["citations"], [])
+        self.assertNotIn("По конспекту", result["answer"])
+
 
 if __name__ == "__main__":
     unittest.main()
