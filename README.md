@@ -79,7 +79,7 @@ JSON-отчёт: `reports/coverage.json`; в CI он сохраняется ка
 | Оценка и сдача | [04](specs/04-evaluation.md) | [feature/04-evaluation, #4](https://github.com/Middlewarer/study-agent/pull/4) | [Отчёт](reviews/04-evaluation.md) |
 
 В каждой ветке отдельные spec, RED и GREEN-коммиты. Слияние сохраняет историю.
-Замечания R-01 и R-02 разобраны отдельными `fix(R-NN)`-коммитами.
+Замечания R-01, R-02 и R-04 разобраны отдельными `fix(R-NN)`-коммитами.
 [Журнал фактических запусков](progress.md) · [Инструкции агенту](AGENTS.md) ·
 [Архитектура и словарь](docs/domain.md) · [Решения](docs/decisions.md) ·
 [Материалы защиты](docs/defense.md) · [Результаты оценки](evaluation/README.md).

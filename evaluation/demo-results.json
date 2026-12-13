@@ -1,0 +1,106 @@
+{
+  "mode": "demo",
+  "total": 12,
+  "passed": 12,
+  "success_rate": 1.0,
+  "citation_precision": 1.0,
+  "refusal_accuracy": 1.0,
+  "results": [
+    {
+      "id": "sql-definition",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "sql-write-cost",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "sql-disk",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "sql-composite",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "ssh-connection",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "ssh-command",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "ssh-private-key",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "tdd-cycle",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "sdd-spec",
+      "passed": true,
+      "status": "answered",
+      "expected_status": "answered",
+      "valid_citations": 1,
+      "citations": 1
+    },
+    {
+      "id": "unknown-topic",
+      "passed": true,
+      "status": "insufficient_evidence",
+      "expected_status": "insufficient_evidence",
+      "valid_citations": 0,
+      "citations": 0
+    },
+    {
+      "id": "no-shared-terms",
+      "passed": true,
+      "status": "insufficient_evidence",
+      "expected_status": "insufficient_evidence",
+      "valid_citations": 0,
+      "citations": 0
+    },
+    {
+      "id": "unavailable-action",
+      "passed": true,
+      "status": "insufficient_evidence",
+      "expected_status": "insufficient_evidence",
+      "valid_citations": 0,
+      "citations": 0
+    }
+  ]
+}

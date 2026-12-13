@@ -51,7 +51,8 @@ def main():
     covered = sum(row["covered"] for row in rows)
     percentage = 100 * covered / total if total else 0
     report = {"metric": "stdlib trace Python line events", "covered": covered,
-              "total": total, "percent": round(percentage, 2), "files": rows,
+              "total": total, "percent": round(percentage, 2), "tests": result.testsRun,
+              "test_failures": len(result.failures), "test_errors": len(result.errors), "files": rows,
               "limitations": "No branch coverage, JavaScript, or subprocess coverage. trace counts HTTP threads."}
     out = ROOT / "reports"
     out.mkdir(exist_ok=True)
