@@ -1,0 +1,63 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from study_agent.local_runtime import LocalRuntime, load_package
+from study_agent.models import HTTPModel
+
+
+class LocalRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        (self.root / "llama-server").write_bytes(b"test-runtime")
+        (self.root / "test.gguf").write_bytes(b"test-weights")
+        self.manifest = {"executable": "llama-server", "model_file": "test.gguf", "model": "Qwen-test",
+                         "files": {name: hashlib.sha256((self.root / name).read_bytes()).hexdigest()
+                                   for name in ["llama-server", "test.gguf"]}}
+        self.write_manifest()
+
+    def write_manifest(self):
+        (self.root / "manifest.json").write_text(json.dumps(self.manifest), encoding="utf-8")
+
+    def test_package_is_verified_and_paths_resolved(self):
+        package = load_package(self.root)
+        self.assertEqual(package["model_path"], self.root / "test.gguf")
+        self.assertEqual(package["executable_path"], self.root / "llama-server")
+
+    def test_absent_corrupt_and_escaping_packages_rejected(self):
+        (self.root / "test.gguf").write_bytes(b"tampered")
+        with self.assertRaises(ValueError):
+            load_package(self.root)
+        self.manifest["executable"] = "../outside.exe"
+        self.write_manifest()
+        with self.assertRaises(ValueError):
+            load_package(self.root)
+        with self.assertRaises(ValueError):
+            load_package(self.root / "missing")
+
+    def test_starts_model_and_closes_only_owned_process(self):
+        process = Mock()
+        process.poll.return_value = None
+        response = Mock(status=200)
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=None)
+        with patch("subprocess.Popen", return_value=process) as spawn, patch("urllib.request.OpenerDirector.open", return_value=response):
+            with LocalRuntime(self.root, port=11435) as model:
+                self.assertEqual(model.mode, "local")
+                self.assertIn("127.0.0.1:11435", model.base_url)
+                self.assertIn("--jinja", spawn.call_args.args[0])
+        process.terminate.assert_called_once()
+        process.wait.assert_called()
+
+    def test_local_adapter_has_cpu_budget_and_remote_local_flag_rejected(self):
+        model = HTTPModel("local", "Qwen-test", "http://127.0.0.1:11435/v1", local=True)
+        self.assertEqual(model.mode, "local")
+        self.assertGreaterEqual(model.request_timeout, 60)
+        self.assertGreaterEqual(model.budget_seconds, 120)
+        with self.assertRaises(ValueError):
+            HTTPModel("key", base_url="https://example.com/v1", local=True)
