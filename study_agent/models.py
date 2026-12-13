@@ -77,6 +77,7 @@ class HTTPModel:
                    "tool_choice": "auto" if any(m["role"] == "tool" for m in messages) else "required",
                    "max_completion_tokens": 768 if self.local else 2048, "response_format": {"type": "json_object"}}
         if self.local:
+            payload.pop("response_format")
             payload.update({"temperature": 0.1, "seed": 42, "parallel_tool_calls": False,
                             "chat_template_kwargs": {"enable_thinking": False}})
         req = urllib.request.Request(self.base_url.rstrip("/") + "/chat/completions",
