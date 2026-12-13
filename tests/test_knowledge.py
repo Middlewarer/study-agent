@@ -48,6 +48,12 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual(result[0]["source_id"], "1:2")
         self.assertLessEqual(len(result[0]["excerpt"]), 600)
 
+    def test_R01_word_crossing_fragment_boundary_is_found(self):
+        self.kb.add("SQL", "x " * 298 + "индекс ускоряет поиск")
+        result = self.kb.search("индекс")
+        self.assertEqual(len(result), 1)
+        self.assertIn("индекс", result[0]["excerpt"])
+
     def test_ranking_ties_limits_and_english(self):
         for title, text in [("A", "Python syntax"), ("B", "Python tests syntax"), ("C", "Python"), ("D", "Python")]:
             self.kb.add(title, text)

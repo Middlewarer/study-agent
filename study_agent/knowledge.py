@@ -19,6 +19,18 @@ def clean_text(value: str, maximum: int, label: str) -> str:
     return value.strip()
 
 
+def fragments(body: str):
+    start = 0
+    while start < len(body):
+        end = min(start + 600, len(body))
+        if end < len(body) and body[end - 1].isalnum() and body[end].isalnum():
+            boundaries = [m.end() for m in re.finditer(r"\s+", body[start:end])]
+            if boundaries:
+                end = start + boundaries[-1]
+        yield body[start:end]
+        start = end
+
+
 class KnowledgeBase:
     def __init__(self, path: str | Path):
         self.path = str(path)
@@ -67,11 +79,9 @@ class KnowledgeBase:
             return []
         matches = []
         for note in self.list_notes():
-            for offset in range(0, len(note["body"]), 600):
-                excerpt = note["body"][offset:offset + 600]
+            for chunk, excerpt in enumerate(fragments(note["body"]), 1):
                 score = len(wanted & terms(note["title"] + " " + excerpt))
                 if score:
-                    chunk = offset // 600 + 1
                     matches.append((score, note["id"], chunk, {
                         "source_id": f"{note['id']}:{chunk}", "note_id": note["id"],
                         "title": note["title"], "excerpt": excerpt,
