@@ -15,7 +15,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/cache@v4
+        id: runtime-cache
+        with:
+          path: |
+            .runtime
+            .runtime-linux
+          key: runtime-qwen3-06b-q8-b13171
       - name: Download official model and CPU runtimes
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
         run: python tools/prepare_local_runtime.py
       - name: Prepare transferable chunks
         run: |

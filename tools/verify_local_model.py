@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import time
+import urllib.error
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,7 +41,13 @@ def main():
             for case_id, question, expected in scenarios:
                 responses = []
                 def recording(messages, timeout=90):
-                    response = complete(messages, timeout=timeout)
+                    try:
+                        response = complete(messages, timeout=timeout)
+                    except urllib.error.HTTPError as error:
+                        diagnostic = {"http_error": error.code, "body": error.read(8192).decode("utf-8", errors="replace")}
+                        responses.append(diagnostic)
+                        print(json.dumps(diagnostic, ensure_ascii=False), flush=True)
+                        raise
                     responses.append(response)
                     return response
                 model.complete = recording
@@ -58,6 +65,7 @@ def main():
     report["passed"] = sum(row["passed"] for row in report["scenarios"])
     report["total"] = len(scenarios)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False), flush=True)
     print(json.dumps({"passed": report["passed"], "total": report["total"], "error": report.get("error")}), flush=True)
     return 0 if report["passed"] == report["total"] else 1
 
