@@ -1,4 +1,6 @@
 import json
+import io
+from contextlib import redirect_stdout, redirect_stderr
 import subprocess
 import sys
 import unittest
@@ -43,9 +45,9 @@ class EvaluationTests(unittest.TestCase):
         self.assertIsNone(report["refusal_accuracy"])
 
     def test_cli_returns_failure_and_configuration_codes(self):
-        with patch("study_agent.evaluate.run_evaluation", return_value={"passed": 0, "total": 1}):
+        with redirect_stdout(io.StringIO()), patch("study_agent.evaluate.run_evaluation", return_value={"passed": 0, "total": 1}):
             self.assertEqual(main([]), 1)
-        with patch.dict("os.environ", {}, clear=True):
+        with redirect_stderr(io.StringIO()), patch.dict("os.environ", {}, clear=True):
             self.assertEqual(main(["--live"]), 2)
 
     def test_separate_cli_process_reports_demo(self):

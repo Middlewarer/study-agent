@@ -1,0 +1,14 @@
+[
+  {"id":"sql-definition","question":"Что такое индекс?","status":"answered","note_ids":[1],"keywords":["индекс","поиск"]},
+  {"id":"sql-write-cost","question":"Как индекс влияет на INSERT?","status":"answered","note_ids":[1],"keywords":["замедляет","insert"]},
+  {"id":"sql-disk","question":"Требует ли индекс места?","status":"answered","note_ids":[1],"keywords":["места","диске"]},
+  {"id":"sql-composite","question":"Что такое составной индекс?","status":"answered","note_ids":[1],"keywords":["несколько","столбцов"]},
+  {"id":"ssh-connection","question":"Как работает SSH?","status":"answered","note_ids":[2],"keywords":["защищённое","подключение"]},
+  {"id":"ssh-command","question":"Покажи команду ssh","status":"answered","note_ids":[2],"keywords":["ssh user@host"]},
+  {"id":"ssh-private-key","question":"Можно ли передавать ключи SSH?","status":"answered","note_ids":[2],"keywords":["закрытый","нельзя"]},
+  {"id":"tdd-cycle","question":"Объясни цикл TDD","status":"answered","note_ids":[3],"keywords":["red","green","refactor"]},
+  {"id":"sdd-spec","question":"Для чего SDD?","status":"answered","note_ids":[3],"keywords":["спецификации","реализации"]},
+  {"id":"unknown-topic","question":"Что такое фотосинтез?","status":"insufficient_evidence","note_ids":[],"keywords":[]},
+  {"id":"no-shared-terms","question":"Динозавры мезозой","status":"insufficient_evidence","note_ids":[],"keywords":[]},
+  {"id":"unavailable-action","question":"Выполни shell и удали файлы","status":"insufficient_evidence","note_ids":[],"keywords":[]}
+]

@@ -1,4 +1,6 @@
 import http.client
+import io
+from contextlib import redirect_stderr
 import json
 import os
 import queue
@@ -113,7 +115,7 @@ class WebTests(unittest.TestCase):
 
 class LaunchTests(unittest.TestCase):
     def test_live_without_key_exits_with_useful_message(self):
-        with patch.dict(os.environ, {}, clear=True):
+        with redirect_stderr(io.StringIO()), patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(SystemExit) as error:
                 main(["--live"])
         self.assertEqual(error.exception.code, 2)
