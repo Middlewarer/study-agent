@@ -1,9 +1,9 @@
 {
   "metric": "stdlib trace Python line events",
-  "covered": 392,
-  "total": 418,
-  "percent": 93.78,
-  "tests": 46,
+  "covered": 411,
+  "total": 430,
+  "percent": 95.58,
+  "tests": 51,
   "test_failures": 0,
   "test_errors": 0,
   "files": [
@@ -54,32 +54,25 @@
     },
     {
       "file": "study_agent/models.py",
-      "covered": 49,
-      "total": 52,
+      "covered": 61,
+      "total": 65,
       "missing": [
-        17,
-        61,
-        64
+        18,
+        25,
+        79,
+        82
       ]
     },
     {
       "file": "study_agent/web.py",
-      "covered": 119,
-      "total": 132,
+      "covered": 126,
+      "total": 131,
       "missing": [
+        61,
         62,
-        63,
-        108,
-        139,
-        146,
-        147,
-        148,
-        151,
-        152,
-        153,
-        154,
-        155,
-        157
+        109,
+        142,
+        146
       ]
     }
   ],
