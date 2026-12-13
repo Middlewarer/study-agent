@@ -67,7 +67,7 @@ $('note-form').addEventListener('submit', async (event) => {
 
 function renderAnswer(result) {
   const article = node('article', 'message agent');
-  article.append(node('div', 'message-label', result.mode === 'demo' ? 'ТЕСТОВЫЙ ПОИСК · БЕЗ ИИ' : '✳ STUDYAGENT · LLM'));
+  article.append(node('div', 'message-label', result.mode === 'demo' ? 'ТЕСТОВЫЙ ПОИСК · БЕЗ ИИ' : result.mode === 'local' ? '✳ STUDYAGENT · ЛОКАЛЬНАЯ LLM' : '✳ STUDYAGENT · LLM'));
   article.append(node('div', 'answer-text', result.answer));
   if (result.citations.length) {
     const sources = node('div', 'sources');
@@ -81,7 +81,7 @@ function renderAnswer(result) {
   if (result.trace.length) {
     const trace = node('details', 'trace');
     trace.append(node('summary', '', `Ход работы · ${result.trace.length} обращений к поиску`));
-    result.trace.forEach((step, index) => trace.append(node('p', '', `${index + 1}. ${step.tool}: ${step.ok ? (step.sources.length ? `источники ${step.sources.join(', ')}` : 'совпадений нет') : 'аргументы отклонены'}`)));
+    result.trace.forEach((step, index) => trace.append(node('p', '', `${index + 1}. ${step.tool}${step.query ? ` («${step.query}»)` : ''}: ${step.ok ? (step.sources.length ? `источники ${step.sources.join(', ')}` : 'совпадений нет') : 'аргументы отклонены'}`)));
     article.append(trace);
   }
   $('messages').append(article);
@@ -127,10 +127,10 @@ async function initialize() {
   try {
     const health = await api('/api/health');
     state.mode = health.mode;
-    const labels = { demo: 'Тестовый поиск · без ИИ', live: 'LLM · подключение настроено', unconfigured: 'Модель не подключена' };
+    const labels = { demo: 'Тестовый поиск · без ИИ', live: 'LLM · подключение настроено', local: 'Локальная нейросеть · CPU', unconfigured: 'Модель не подключена' };
     $('mode').textContent = labels[health.mode] || 'Неизвестный режим';
-    $('privacy-detail').textContent = health.mode === 'live' ? 'Вопрос и фрагменты передаются поставщику LLM.' : 'Нейросеть не используется.';
-    const unavailable = health.mode !== 'live' && health.mode !== 'demo';
+    $('privacy-detail').textContent = health.mode === 'live' ? 'Вопрос и фрагменты передаются поставщику LLM.' : health.mode === 'local' ? 'Нейросеть работает на этом компьютере.' : 'Нейросеть не используется.';
+    const unavailable = !['live', 'local', 'demo'].includes(health.mode);
     $('send').disabled = unavailable;
     $('question').disabled = unavailable;
     document.querySelectorAll('[data-question]').forEach((button) => { button.disabled = unavailable; });

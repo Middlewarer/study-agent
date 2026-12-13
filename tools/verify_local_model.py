@@ -1,0 +1,66 @@
+"""Run actual neural inference, preserving responses separately from unit tests."""
+
+import argparse
+import json
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from study_agent.agent import Agent
+from study_agent.knowledge import KnowledgeBase
+from study_agent.local_runtime import LocalRuntime
+from study_agent.web import seed_notes
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--runtime", default=".runtime")
+    parser.add_argument("--output", default="reports/local-model-results.json")
+    args = parser.parse_args()
+    scenarios = [
+        ("index", "Объясни, зачем нужен индекс и какой у него недостаток.", "answered"),
+        ("ssh", "Как подключиться к серверу через SSH?", "answered"),
+        ("tdd", "Объясни RED GREEN REFACTOR в TDD.", "answered"),
+        ("unknown", "Как происходит фотосинтез?", "insufficient_evidence"),
+    ]
+    report = {"kind": "real_neural_inference", "runtime": "llama.cpp", "scenarios": []}
+    target = ROOT / args.output
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with LocalRuntime(ROOT / args.runtime) as model, tempfile.TemporaryDirectory() as tmp:
+            report["model"] = model.model
+            report["mode"] = model.mode
+            kb = KnowledgeBase(Path(tmp) / "notes.sqlite")
+            seed_notes(kb)
+            complete = model.complete
+            for case_id, question, expected in scenarios:
+                responses = []
+                def recording(messages, timeout=90):
+                    response = complete(messages, timeout=timeout)
+                    responses.append(response)
+                    return response
+                model.complete = recording
+                started = time.monotonic()
+                result = Agent(kb, model).answer(question)
+                row = {"id": case_id, "question": question, "expected": expected,
+                       "passed": result["status"] == expected,
+                       "seconds": round(time.monotonic() - started, 2), "result": result,
+                       "model_responses": responses}
+                report["scenarios"].append(row)
+                target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+                print(json.dumps({"id": case_id, "status": result["status"], "seconds": row["seconds"]}), flush=True)
+    except Exception as error:
+        report["error"] = type(error).__name__ + ": " + str(error)
+    report["passed"] = sum(row["passed"] for row in report["scenarios"])
+    report["total"] = len(scenarios)
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps({"passed": report["passed"], "total": report["total"], "error": report.get("error")}), flush=True)
+    return 0 if report["passed"] == report["total"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

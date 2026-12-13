@@ -2,7 +2,7 @@ name: local-model
 on:
   push:
     branches: ['feature/06-local-inference']
-    paths: ['tools/prepare_local_runtime.py', '.github/workflows/local-model.yml']
+    paths: ['tools/prepare_local_runtime.py', 'tools/verify_local_model.py', 'study_agent/**', '.github/workflows/local-model.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,9 +17,65 @@ jobs:
           python-version: '3.11'
       - name: Download official model and CPU runtimes
         run: python tools/prepare_local_runtime.py
+      - name: Prepare transferable chunks
+        run: |
+          mkdir -p .runtime-parts
+          split -b 100M -d -a 2 .runtime/Qwen3-0.6B-Q8_0.gguf .runtime-parts/model.part-
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-manifest
+          path: .runtime/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-binaries
+          path: |
+            .runtime/*
+            !.runtime/*.gguf
+          include-hidden-files: true
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-part-00
+          path: .runtime-parts/model.part-00
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-part-01
+          path: .runtime-parts/model.part-01
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-part-02
+          path: .runtime-parts/model.part-02
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-part-03
+          path: .runtime-parts/model.part-03
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-part-04
+          path: .runtime-parts/model.part-04
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-part-05
+          path: .runtime-parts/model.part-05
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-part-06
+          path: .runtime-parts/model.part-06
+          compression-level: 0
       - name: Real neural inference
         run: python tools/verify_local_model.py --runtime .runtime-linux --output reports/local-model-results.json
         if: hashFiles('tools/verify_local_model.py') != ''
+      - name: Runtime diagnostics
+        if: failure()
+        run: |
+          ls -l .runtime-linux
+          LD_LIBRARY_PATH="$PWD/.runtime-linux" .runtime-linux/llama-server --version
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -60,7 +60,7 @@ def main():
         else:
             with tarfile.open(archive) as source:
                 for member in source.getmembers():
-                    if member.isfile():
+                    if member.isfile() or member.issym() or member.islnk():
                         stream = source.extractfile(member)
                         target = destination / Path(member.name).name
                         target.write_bytes(stream.read())

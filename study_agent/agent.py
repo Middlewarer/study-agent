@@ -20,12 +20,12 @@ MESSAGES = {
 
 
 class Agent:
-    def __init__(self, knowledge, model, *, max_steps=4, max_tools=3, budget_seconds=25, clock=None):
+    def __init__(self, knowledge, model, *, max_steps=4, max_tools=3, budget_seconds=None, clock=None):
         self.knowledge = knowledge
         self.model = model
         self.max_steps = max_steps
         self.max_tools = max_tools
-        self.budget_seconds = budget_seconds
+        self.budget_seconds = budget_seconds if budget_seconds is not None else getattr(model, "budget_seconds", 25)
         self.clock = clock or time.monotonic
 
     def answer(self, question: str) -> dict:
@@ -43,7 +43,7 @@ class Agent:
             if remaining <= 0:
                 return result("limit_reached")
             try:
-                reply = self.model.complete(messages, timeout=min(8, remaining))
+                reply = self.model.complete(messages, timeout=min(getattr(self.model, "request_timeout", 8), remaining))
             except Exception:
                 return result("provider_error")
             if self.clock() >= deadline:
@@ -66,6 +66,7 @@ class Agent:
                 for source in output.get("results", []):
                     sources[source["source_id"]] = source
                 trace.append({"tool": "search_notes", "ok": "error" not in output,
+                              "query": output.get("query"),
                               "sources": [hit["source_id"] for hit in output.get("results", [])]})
                 messages.append({"role": "tool", "tool_call_id": call["id"],
                                  "content": json.dumps(output, ensure_ascii=False)})
@@ -80,7 +81,7 @@ class Agent:
             if not isinstance(arguments, dict) or set(arguments) != {"query"}:
                 raise ValueError
             query = clean_text(arguments["query"], 2000, "Поисковый запрос")
-            return {"results": self.knowledge.search(query)}
+            return {"results": self.knowledge.search(query), "query": query}
         except (ValueError, KeyError, TypeError):
             return {"error": "Разрешён только search_notes с непустой строкой query до 2000 символов"}
 

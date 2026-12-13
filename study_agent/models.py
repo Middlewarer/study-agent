@@ -57,11 +57,17 @@ class DemoModel:
 class HTTPModel:
     mode = "live"
 
-    def __init__(self, api_key, model="gpt-4.1-mini", base_url="https://api.openai.com/v1"):
+    def __init__(self, api_key, model="gpt-4.1-mini", base_url="https://api.openai.com/v1", *, local=False):
         url = urlsplit(base_url)
         local_http = url.scheme == "http" and url.hostname in {"localhost", "127.0.0.1", "::1"}
         if not api_key or not model or (url.scheme != "https" and not local_http) or not url.hostname or url.username or url.password or url.query or url.fragment:
             raise ValueError("Нужны ключ, модель и HTTPS base URL (HTTP только для localhost)")
+        if local and url.hostname not in {"localhost", "127.0.0.1", "::1"}:
+            raise ValueError("Локальная модель должна работать на loopback")
+        self.mode = "local" if local else "live"
+        self.request_timeout = 90 if local else 8
+        self.budget_seconds = 180 if local else 25
+        self.local = local
         self.api_key = api_key
         self.model = model
         self.base_url = base_url
@@ -69,11 +75,15 @@ class HTTPModel:
     def complete(self, messages, timeout=8):
         payload = {"model": self.model, "messages": messages, "tools": [SEARCH_TOOL],
                    "tool_choice": "auto" if any(m["role"] == "tool" for m in messages) else "required",
-                   "max_completion_tokens": 2048, "response_format": {"type": "json_object"}}
+                   "max_completion_tokens": 768 if self.local else 2048, "response_format": {"type": "json_object"}}
+        if self.local:
+            payload.update({"temperature": 0.1, "seed": 42, "parallel_tool_calls": False,
+                            "chat_template_kwargs": {"enable_thinking": False}})
         req = urllib.request.Request(self.base_url.rstrip("/") + "/chat/completions",
             data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
             headers={"Authorization": "Bearer " + self.api_key, "Content-Type": "application/json"})
-        with urllib.request.build_opener(NoRedirect).open(req, timeout=timeout) as response:
+        handlers = [urllib.request.ProxyHandler({}), NoRedirect] if self.local else [NoRedirect]
+        with urllib.request.build_opener(*handlers).open(req, timeout=timeout) as response:
             data = response.read(262145)
         if len(data) > 262144:
             raise ValueError("Ответ поставщика превысил лимит")
