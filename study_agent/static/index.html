@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudyAgent — ваши конспекты, ясные ответы</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="StudyAgent, главная"><span class="brand-mark">s.</span>StudyAgent<span class="brand-dot"></span></a>
+    <div class="workspace-label">ЛИЧНОЕ ПРОСТРАНСТВО</div>
+    <div class="library-heading"><h2>Конспекты <span id="note-count">0</span></h2><button id="add-note" class="icon-button" aria-label="Добавить конспект">+</button></div>
+    <p class="sidebar-hint">То, на что опирается ваш агент.</p>
+    <div id="notes" class="notes-list"></div>
+    <button id="add-note-bottom" class="add-button">+ Добавить конспект</button>
+    <div class="sidebar-footer"><span class="privacy-dot"></span><div>База хранится на этом компьютере.<br><span id="privacy-detail">В demo данные не уходят в сеть.</span></div></div>
+  </aside>
+  <main>
+    <header class="topbar"><span>Подготовка к занятиям <span class="topbar-divider">/</span> <strong>Помощник</strong></span><span id="mode" class="mode-badge">Подключение…</span></header>
+    <section class="chat-area">
+      <div id="welcome" class="welcome">
+        <div class="eyebrow"><span class="tiny-star">✳</span> ЗНАНИЯ, КОТОРЫЕ УЖЕ У ВАС ЕСТЬ</div>
+        <h1>Разобраться.<br><span>С опорой на конспекты.</span></h1>
+        <p class="intro">Задайте вопрос по учебным материалам.<br>Агент найдёт нужное и покажет, откуда взял ответ.</p>
+        <div class="suggestions">
+          <button data-question="Что такое индекс?" class="suggestion"><span class="suggestion-tag">БАЗЫ ДАННЫХ</span><strong>Что такое индекс?</strong><span class="arrow">↗</span></button>
+          <button data-question="Как работает SSH?" class="suggestion"><span class="suggestion-tag">LINUX</span><strong>Как работает SSH?</strong><span class="arrow">↗</span></button>
+          <button data-question="Объясни цикл TDD" class="suggestion"><span class="suggestion-tag">РАЗРАБОТКА</span><strong>Объясни цикл TDD</strong><span class="arrow">↗</span></button>
+        </div>
+        <div class="workflow"><span>01 <b>Вопрос</b></span><i>→</i><span>02 <b>Поиск в конспектах</b></span><i>→</i><span>03 <b>Ответ с источниками</b></span></div>
+      </div>
+      <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Вопросы и ответы"></div>
+    </section>
+    <div class="composer-area">
+      <div id="notice" class="notice" role="status"></div>
+      <form id="chat-form" class="composer"><label for="question" class="sr-only">Вопрос по конспектам</label><textarea id="question" rows="2" maxlength="2000" placeholder="Что хотите понять сегодня?" required></textarea><div class="composer-bottom"><span>↵ Отправить <span class="key-hint">· Shift + Enter — новая строка</span></span><button id="send" class="send-button" type="submit" aria-label="Отправить вопрос">↑</button></div></form>
+      <div class="composer-caption"><span>Каждый вопрос рассматривается отдельно. Проверяйте смысл ответа по цитатам.</span><button id="clear-chat" class="text-button">Очистить чат</button></div>
+    </div>
+  </main>
+  <dialog id="note-dialog"><form id="note-form"><div class="dialog-header"><div><div class="eyebrow">ВАША БАЗА ЗНАНИЙ</div><h2>Новый конспект</h2></div><button id="close-dialog" type="button" class="icon-button" aria-label="Закрыть">×</button></div><label for="note-title">Название</label><input id="note-title" maxlength="100" placeholder="Например: Базы данных · Транзакции" required><label for="note-body">Текст конспекта</label><textarea id="note-body" rows="9" maxlength="12000" placeholder="Вставьте определение, фрагмент лекции или свои заметки…" required></textarea><p class="dialog-hint">До 12 000 символов. Для точного поиска используйте термины из конспекта.</p><div id="note-error" class="notice" role="alert"></div><button id="save-note" class="primary-button" type="submit">Сохранить конспект <span>↗</span></button></form></dialog>
+</body>
+</html>
