@@ -1,6 +1,6 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
-const state = { notes: [], busy: false, mode: 'demo' };
+const state = { notes: [], busy: false, mode: 'unconfigured' };
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -67,7 +67,7 @@ $('note-form').addEventListener('submit', async (event) => {
 
 function renderAnswer(result) {
   const article = node('article', 'message agent');
-  article.append(node('div', 'message-label', `✳ STUDYAGENT · ${result.mode === 'demo' ? 'DEMO' : 'LLM'}`));
+  article.append(node('div', 'message-label', result.mode === 'demo' ? 'ТЕСТОВЫЙ ПОИСК · БЕЗ ИИ' : '✳ STUDYAGENT · LLM'));
   article.append(node('div', 'answer-text', result.answer));
   if (result.citations.length) {
     const sources = node('div', 'sources');
@@ -90,6 +90,7 @@ function renderAnswer(result) {
 $('chat-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const question = $('question').value.trim();
+  if (state.mode === 'unconfigured') { notify('Языковая модель не подключена. Настройте подключение и перезапустите приложение.'); return; }
   if (!question || state.busy) return;
   state.busy = true;
   $('send').disabled = true;
@@ -126,8 +127,14 @@ async function initialize() {
   try {
     const health = await api('/api/health');
     state.mode = health.mode;
-    $('mode').textContent = health.mode === 'demo' ? '● Demo · без нейросети' : '● LLM · модель подключена';
-    $('privacy-detail').textContent = health.mode === 'demo' ? 'В demo данные не уходят в сеть.' : 'Вопрос и фрагменты передаются поставщику LLM.';
+    const labels = { demo: 'Тестовый поиск · без ИИ', live: 'LLM · подключение настроено', unconfigured: 'Модель не подключена' };
+    $('mode').textContent = labels[health.mode] || 'Неизвестный режим';
+    $('privacy-detail').textContent = health.mode === 'live' ? 'Вопрос и фрагменты передаются поставщику LLM.' : 'Нейросеть не используется.';
+    const unavailable = health.mode !== 'live' && health.mode !== 'demo';
+    $('send').disabled = unavailable;
+    $('question').disabled = unavailable;
+    document.querySelectorAll('[data-question]').forEach((button) => { button.disabled = unavailable; });
+    if (unavailable) notify('Языковая модель не подключена. Настройте подключение и перезапустите приложение.');
     await refreshNotes();
   } catch (error) { $('mode').textContent = 'Нет соединения'; notify(error.message); }
 }

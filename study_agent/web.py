@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -10,7 +9,7 @@ from urllib.parse import urlsplit
 
 from .agent import Agent
 from .knowledge import KnowledgeBase
-from .models import DemoModel, HTTPModel
+from .models import configured_model
 
 STATIC = Path(__file__).with_name("static")
 SEED = [
@@ -27,7 +26,7 @@ class RequestError(Exception):
 
 def create_server(db_path, model=None, port=8080):
     knowledge = KnowledgeBase(db_path)
-    model = model or DemoModel()
+    model = model if model is not None else configured_model()
 
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -101,6 +100,8 @@ def create_server(db_path, model=None, port=8080):
                     return self.send_data(201, knowledge.add(**data))
                 if path == "/api/chat":
                     data = self.read_object(["question"])
+                    if model.mode == "unconfigured":
+                        raise RequestError(503, "Языковая модель не подключена. Настройте подключение и перезапустите приложение.")
                     return self.send_data(200, Agent(knowledge, model).answer(data["question"]))
             if self.command == "DELETE" and path.startswith("/api/notes/"):
                 note_id = path.removeprefix("/api/notes/")
@@ -133,16 +134,14 @@ def main(argv=None):
     parser.add_argument("--db", default="study-agent.sqlite", help="Путь к SQLite")
     parser.add_argument("--port", type=int, default=8080, help="Локальный порт (0 — свободный)")
     parser.add_argument("--seed", action="store_true", help="Добавить учебные заметки")
-    parser.add_argument("--live", action="store_true", help="Подключить модель из переменных окружения")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--live", action="store_true", help="Требовать подключение языковой модели")
+    modes.add_argument("--demo", action="store_true", help="Явно включить тестовый поиск без нейросети")
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535:
         parser.error("Порт должен быть от 0 до 65535")
-    model = DemoModel()
     try:
-        if args.live:
-            model = HTTPModel(os.environ.get("STUDY_AGENT_API_KEY", ""),
-                os.environ.get("STUDY_AGENT_MODEL", "gpt-4.1-mini"),
-                os.environ.get("STUDY_AGENT_BASE_URL", "https://api.openai.com/v1"))
+        model = configured_model(demo=args.demo, require_live=args.live)
         if args.seed:
             seed_notes(KnowledgeBase(args.db))
         server = create_server(args.db, model, args.port)

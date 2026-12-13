@@ -122,7 +122,7 @@ class LaunchTests(unittest.TestCase):
 
     def test_separate_process_serves_local_application(self):
         with tempfile.TemporaryDirectory() as tmp:
-            process = subprocess.Popen([sys.executable, "-u", "-m", "study_agent", "--db", str(Path(tmp) / "demo.sqlite"), "--port", "0", "--seed"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+            process = subprocess.Popen([sys.executable, "-u", "-m", "study_agent", "--demo", "--db", str(Path(tmp) / "demo.sqlite"), "--port", "0", "--seed"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
             try:
                 lines = queue.Queue()
                 threading.Thread(target=lambda: lines.put(process.stdout.readline()), daemon=True).start()

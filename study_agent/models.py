@@ -1,6 +1,7 @@
 """Demo and Chat Completions model adapters."""
 
 import json
+import os
 import urllib.request
 from urllib.parse import urlsplit
 
@@ -15,6 +16,23 @@ SEARCH_TOOL = {"type": "function", "function": {
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+
+class UnconfiguredModel:
+    mode = "unconfigured"
+
+    def complete(self, messages, timeout=8):
+        raise RuntimeError("Языковая модель не подключена")
+
+
+def configured_model(*, demo=False, require_live=False):
+    if demo:
+        return DemoModel()
+    key = os.environ.get("STUDY_AGENT_API_KEY", "")
+    if not key and not require_live:
+        return UnconfiguredModel()
+    return HTTPModel(key, os.environ.get("STUDY_AGENT_MODEL", "gpt-4.1-mini"),
+                     os.environ.get("STUDY_AGENT_BASE_URL", "https://api.openai.com/v1"))
 
 
 class DemoModel:
