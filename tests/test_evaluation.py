@@ -29,6 +29,15 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue(score_case(case, {"status": "insufficient_evidence", "answer": "Нет данных", "citations": []}, SOURCES)["passed"])
         self.assertFalse(score_case(case, {**ANSWER, "status": "insufficient_evidence"}, SOURCES)["passed"])
 
+    def test_R04_empty_refusal_is_not_success(self):
+        case = {"id": "empty", "status": "insufficient_evidence", "note_ids": [], "keywords": []}
+        for answer in ["", " ", None, 42]:
+            self.assertFalse(score_case(case, {"status": "insufficient_evidence", "answer": answer, "citations": []}, SOURCES)["passed"])
+
+    def test_R04_malformed_results_fail_without_crashing_report(self):
+        for result in [None, [], {}, {**ANSWER, "citations": None}, {**ANSWER, "citations": [None]}, {**ANSWER, "citations": [{"source_id": []}]}]:
+            self.assertFalse(score_case(CASE, result, SOURCES)["passed"])
+
     def test_complete_demo_is_reproducible(self):
         first = run_evaluation()
         self.assertEqual(first, run_evaluation())

@@ -16,11 +16,15 @@ CASES_PATH = Path(__file__).resolve().parent.parent / "evaluation" / "cases.json
 
 
 def score_case(case, result, sources):
-    citations = result.get("citations", [])
+    result = result if isinstance(result, dict) else {}
+    raw_citations = result.get("citations")
+    citations = raw_citations if isinstance(raw_citations, list) else []
     correct = 0
     cited_ids = set()
     for citation in citations:
-        source = sources.get(citation.get("source_id"))
+        if not isinstance(citation, dict) or not isinstance(citation.get("source_id"), str):
+            continue
+        source = sources.get(citation["source_id"])
         quote = citation.get("quote")
         if source and isinstance(quote, str) and quote.strip() and quote in source["excerpt"]:
             correct += 1
@@ -29,7 +33,8 @@ def score_case(case, result, sources):
     expected_answer = case["status"] == "answered"
     status_ok = result.get("status") == case["status"]
     answer = result.get("answer", "")
-    keywords_ok = isinstance(answer, str) and all(word.casefold() in answer.casefold() for word in case["keywords"])
+    schema_ok = isinstance(raw_citations, list) and isinstance(answer, str) and bool(answer.strip())
+    keywords_ok = schema_ok and all(word.casefold() in answer.casefold() for word in case["keywords"])
     source_ok = set(case["note_ids"]).issubset(cited_ids)
     passed = status_ok and keywords_ok and (grounded and source_ok if expected_answer else not citations)
     return {"id": case["id"], "passed": bool(passed), "status": result.get("status"),
