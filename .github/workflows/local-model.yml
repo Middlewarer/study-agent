@@ -25,6 +25,15 @@ jobs:
       - name: Download official model and CPU runtimes
         if: steps.runtime-cache.outputs.cache-hit != 'true'
         run: python tools/prepare_local_runtime.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/cache/save@v4
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .runtime
+            .runtime-linux
+          key: runtime-qwen3-06b-q8-b13171
       - name: Prepare transferable chunks
         run: |
           mkdir -p .runtime-parts

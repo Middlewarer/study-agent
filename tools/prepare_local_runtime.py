@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import shutil
 import tarfile
 import urllib.request
@@ -15,7 +16,10 @@ MODEL_FILE = "Qwen3-0.6B-Q8_0.gguf"
 
 
 def get_json(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "StudyAgent-runtime"})
+    headers = {"User-Agent": "StudyAgent-runtime"}
+    if url.startswith("https://api.github.com/") and os.environ.get("GH_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.load(response)
 
