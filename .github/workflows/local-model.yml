@@ -1,0 +1,36 @@
+name: local-model
+on:
+  push:
+    branches: ['feature/06-local-inference']
+    paths: ['tools/prepare_local_runtime.py', '.github/workflows/local-model.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download official model and CPU runtimes
+        run: python tools/prepare_local_runtime.py
+      - name: Real neural inference
+        run: python tools/verify_local_model.py --runtime .runtime-linux --output reports/local-model-results.json
+        if: hashFiles('tools/verify_local_model.py') != ''
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-agent-windows-runtime
+          path: .runtime/
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-model-results
+          path: reports/
+          retention-days: 30
