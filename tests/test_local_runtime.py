@@ -1,5 +1,6 @@
 import hashlib
 import json
+import socket
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,6 +29,25 @@ class LocalRuntimeTests(unittest.TestCase):
         package = load_package(self.root)
         self.assertEqual(package["model_path"], self.root / "test.gguf")
         self.assertEqual(package["executable_path"], self.root / "llama-server")
+
+    def test_R09_busy_port_never_attaches_to_another_server(self):
+        with socket.socket() as occupied:
+            occupied.bind(("127.0.0.1", 0))
+            occupied.listen()
+            port = occupied.getsockname()[1]
+            with patch("subprocess.Popen") as spawn:
+                with self.assertRaisesRegex(ValueError, "порт"):
+                    LocalRuntime(self.root, port=port).__enter__()
+            spawn.assert_not_called()
+
+    def test_startup_timeout_closes_owned_process(self):
+        process = Mock()
+        process.poll.return_value = None
+        with patch("subprocess.Popen", return_value=process), patch("time.monotonic", side_effect=[0, 121]):
+            with self.assertRaisesRegex(ValueError, "не успела"):
+                LocalRuntime(self.root, port=0).__enter__()
+        process.terminate.assert_called_once()
+        process.wait.assert_called_once_with(timeout=10)
 
     def test_absent_corrupt_and_escaping_packages_rejected(self):
         (self.root / "test.gguf").write_bytes(b"tampered")
