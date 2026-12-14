@@ -152,8 +152,12 @@ def main(argv=None):
         if args.seed:
             seed_notes(KnowledgeBase(args.db))
         server = create_server(args.db, model, args.port)
-    except (ValueError, OSError, sqlite3.Error):
+    except (ValueError, OSError, sqlite3.Error) as error:
         resources.close()
+        if args.local:
+            parser.error("Не удалось запустить локальный режим: " + str(error) +
+                         ". Проверьте БД и порт. Пакет .runtime устанавливается командой "
+                         "python tools/prepare_local_runtime.py (нужен интернет) или из артефакта local-model в GitHub Actions.")
         parser.error("Не удалось запустить: проверьте путь БД, порт и настройки модели. Для --live нужен STUDY_AGENT_API_KEY.")
     print(f"StudyAgent http://127.0.0.1:{server.server_port} mode={model.mode}", flush=True)
     try:
