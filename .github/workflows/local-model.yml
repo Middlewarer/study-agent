@@ -1,0 +1,55 @@
+name: local-model
+on:
+  push:
+    branches: [main, 'feature/06-local-inference']
+    paths: ['tools/prepare_local_runtime.py', 'tools/verify_local_model.py', 'study_agent/**', 'evaluation/local-cases.json', '.github/workflows/local-model.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: local-model-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  prepare-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache@v4
+        id: runtime-cache
+        with:
+          path: |
+            .runtime
+            .runtime-linux
+          key: runtime-qwen3-06b-q8-b13171
+      - name: Download official model and CPU runtimes
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        run: python tools/prepare_local_runtime.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/cache/save@v4
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .runtime
+            .runtime-linux
+          key: runtime-qwen3-06b-q8-b13171
+      - name: Real neural inference
+        run: python tools/verify_local_model.py --runtime .runtime-linux --output reports/local-model-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-agent-windows-runtime
+          path: .runtime/
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-model-results
+          path: reports/
+          retention-days: 30

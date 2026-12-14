@@ -3,6 +3,7 @@
 import argparse
 import json
 import sqlite3
+from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -137,15 +138,26 @@ def main(argv=None):
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--live", action="store_true", help="Требовать подключение языковой модели")
     modes.add_argument("--demo", action="store_true", help="Явно включить тестовый поиск без нейросети")
+    modes.add_argument("--local", action="store_true", help="Запустить локальную нейросеть из .runtime без API-ключа")
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535:
         parser.error("Порт должен быть от 0 до 65535")
+    resources = ExitStack()
     try:
-        model = configured_model(demo=args.demo, require_live=args.live)
+        if args.local:
+            from .local_runtime import LocalRuntime
+            model = resources.enter_context(LocalRuntime())
+        else:
+            model = configured_model(demo=args.demo, require_live=args.live)
         if args.seed:
             seed_notes(KnowledgeBase(args.db))
         server = create_server(args.db, model, args.port)
-    except (ValueError, OSError, sqlite3.Error):
+    except (ValueError, OSError, sqlite3.Error) as error:
+        resources.close()
+        if args.local:
+            parser.error("Не удалось запустить локальный режим: " + str(error) +
+                         ". Проверьте БД и порт. Пакет .runtime устанавливается командой "
+                         "python tools/prepare_local_runtime.py (нужен интернет) или из артефакта local-model в GitHub Actions.")
         parser.error("Не удалось запустить: проверьте путь БД, порт и настройки модели. Для --live нужен STUDY_AGENT_API_KEY.")
     print(f"StudyAgent http://127.0.0.1:{server.server_port} mode={model.mode}", flush=True)
     try:
@@ -154,3 +166,4 @@ def main(argv=None):
         pass
     finally:
         server.server_close()
+        resources.close()
