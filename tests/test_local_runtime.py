@@ -64,13 +64,14 @@ class LocalRuntimeTests(unittest.TestCase):
 
     def test_R06_local_tool_request_has_no_conflicting_json_grammar(self):
         response = Mock()
-        response.read.return_value = b'{"choices":[{"message":{"role":"assistant","content":"{}"}}]}'
+        response.read.return_value = b'{"choices":[{"message":{"role":"assistant","content":"{\\"action\\":\\"search_notes\\",\\"query\\":\\"index\\"}"}}]}'
         response.__enter__ = Mock(return_value=response)
         response.__exit__ = Mock(return_value=None)
         model = HTTPModel("local", "Qwen-test", "http://127.0.0.1:11435/v1", local=True)
         with patch("urllib.request.OpenerDirector.open", return_value=response) as opened:
-            model.complete([{"role": "user", "content": "index"}], timeout=90)
+            reply = model.complete([{"role": "user", "content": "index"}], timeout=90)
         body = json.loads(opened.call_args.args[0].data)
-        self.assertIn("tools", body)
-        self.assertNotIn("response_format", body)
+        self.assertFalse("tools" in body and "response_format" in body)
+        self.assertEqual(json.loads(reply["tool_calls"][0]["function"]["arguments"]), {"query": "index"})
+        self.assertEqual(body["response_format"]["type"], "json_schema")
         self.assertFalse(body["chat_template_kwargs"]["enable_thinking"])
