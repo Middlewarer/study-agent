@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import socket
 import subprocess
 import time
 import urllib.request
@@ -48,6 +49,16 @@ class LocalRuntime:
 
     def __enter__(self):
         package = load_package(self.root)
+        # Refuse an existing listener instead of accepting its health response.
+        # Port 0 also permits isolated tests and simultaneous independent launches.
+        try:
+            with socket.socket() as reservation:
+                if os.name == "nt":
+                    reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                reservation.bind(("127.0.0.1", self.port))
+                self.port = reservation.getsockname()[1]
+        except OSError:
+            raise ValueError("Локальный порт модели уже занят или недоступен") from None
         command = [str(package["executable_path"]), "--model", str(package["model_path"]),
                    "--host", "127.0.0.1", "--port", str(self.port), "--ctx-size", "4096",
                    "--parallel", "1", "--threads", str(min(os.cpu_count() or 2, 4)),

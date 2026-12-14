@@ -67,9 +67,9 @@ class LocalRuntimeTests(unittest.TestCase):
         response.__enter__ = Mock(return_value=response)
         response.__exit__ = Mock(return_value=None)
         with patch("subprocess.Popen", return_value=process) as spawn, patch("urllib.request.OpenerDirector.open", return_value=response):
-            with LocalRuntime(self.root, port=11435) as model:
+            with LocalRuntime(self.root, port=0) as model:
                 self.assertEqual(model.mode, "local")
-                self.assertIn("127.0.0.1:11435", model.base_url)
+                self.assertIn("http://127.0.0.1:", model.base_url)
                 self.assertIn("--jinja", spawn.call_args.args[0])
         process.terminate.assert_called_once()
         process.wait.assert_called()
