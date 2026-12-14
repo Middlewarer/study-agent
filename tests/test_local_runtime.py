@@ -1,13 +1,16 @@
 import hashlib
+import io
 import json
 import socket
 import tempfile
 import unittest
 from pathlib import Path
+from contextlib import redirect_stderr
 from unittest.mock import Mock, patch
 
 from study_agent.local_runtime import LocalRuntime, load_package
 from study_agent.models import HTTPModel, local_decision_request
+from study_agent.web import main
 
 
 class LocalRuntimeTests(unittest.TestCase):
@@ -48,6 +51,13 @@ class LocalRuntimeTests(unittest.TestCase):
                 LocalRuntime(self.root, port=0).__enter__()
         process.terminate.assert_called_once()
         process.wait.assert_called_once_with(timeout=10)
+
+    def test_R10_missing_local_package_reports_installation_command(self):
+        error = io.StringIO()
+        with patch("study_agent.local_runtime.LocalRuntime.__enter__", side_effect=ValueError("missing")), redirect_stderr(error):
+            with self.assertRaises(SystemExit):
+                main(["--local"])
+        self.assertIn("prepare_local_runtime.py", error.getvalue())
 
     def test_absent_corrupt_and_escaping_packages_rejected(self):
         (self.root / "test.gguf").write_bytes(b"tampered")
