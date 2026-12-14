@@ -1,0 +1,6 @@
+[
+  {"id":"index","question":"Объясни, зачем нужен индекс и какой у него недостаток.","status":"answered","note_ids":[1],"keywords":["индекс","INSERT","DELETE"]},
+  {"id":"ssh","question":"Как подключиться к серверу через SSH?","status":"answered","note_ids":[2],"keywords":["SSH","user@host"]},
+  {"id":"tdd","question":"Объясни RED GREEN REFACTOR в TDD.","status":"answered","note_ids":[3],"keywords":["RED","GREEN","REFACTOR"]},
+  {"id":"unknown","question":"Как происходит фотосинтез?","status":"insufficient_evidence","note_ids":[],"keywords":[]}
+]
