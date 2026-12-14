@@ -15,7 +15,6 @@ SEARCH_TOOL = {"type": "function", "function": {
 
 LOCAL_SYSTEM = """You are a Russian study assistant controlling a read-only search tool.
 Return ONLY the JSON action allowed by the schema. Write answers in Russian.
-First choose search_notes and a short query of 1-3 important Russian keywords from the question.
 After results are provided: if relevant information exists, choose answer and explain it briefly
 in your own words. Select at least one exact source and quote from the provided notes.
 If results are empty, choose answer with citations=[] and say there is no information.
@@ -38,12 +37,20 @@ def local_decision_request(messages):
             "required": ["source_id", "quote"], "additionalProperties": False})
     citation_schema = {"oneOf": citation_options} if citation_options else {"type": "object"}
     answer = {"type": "object", "properties": {"action": {"const": "answer"},
-              "answer": {"type": "string", "minLength": 1, "maxLength": 1500},
+              "answer": {"type": "string", "minLength": 1, "maxLength": 450},
               "citations": {"type": "array", "items": citation_schema, "minItems": 0,
                             "maxItems": min(3, len(sources))}},
               "required": ["action", "answer", "citations"], "additionalProperties": False}
-    schema = {"oneOf": [search, answer]} if observations else search
-    return {"messages": [{"role": "system", "content": LOCAL_SYSTEM},
+    if not observations:
+        schema = search
+        stage = "No search has been performed yet. Choose search_notes with 1-3 keywords."
+    elif len(observations) >= 3:
+        schema = answer
+        stage = "Search budget exhausted. You MUST choose answer using existing facts, or citations=[] if no facts exist."
+    else:
+        schema = {"oneOf": [answer, search]}
+        stage = "Search has ALREADY completed. Read observations now. Choose answer if results are relevant or empty. Do NOT repeat an earlier query."
+    return {"messages": [{"role": "system", "content": LOCAL_SYSTEM + "\n" + stage},
                          {"role": "user", "content": json.dumps({"question": question, "observations": observations}, ensure_ascii=False)}],
             "response_format": {"type": "json_schema", "json_schema": {"name": "study_action", "strict": True, "schema": schema}}}
 

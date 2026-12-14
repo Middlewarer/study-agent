@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from study_agent.local_runtime import LocalRuntime, load_package
-from study_agent.models import HTTPModel
+from study_agent.models import HTTPModel, local_decision_request
 
 
 class LocalRuntimeTests(unittest.TestCase):
@@ -75,3 +75,12 @@ class LocalRuntimeTests(unittest.TestCase):
         self.assertEqual(json.loads(reply["tool_calls"][0]["function"]["arguments"]), {"query": "index"})
         self.assertEqual(body["response_format"]["type"], "json_schema")
         self.assertFalse(body["chat_template_kwargs"]["enable_thinking"])
+
+    def test_R08_exhausted_tool_budget_requires_neural_final_answer(self):
+        messages = [{"role": "user", "content": "SSH"}] + [
+            {"role": "tool", "content": json.dumps({"results": [], "query": "SSH"})}
+            for _ in range(3)]
+        request = local_decision_request(messages)
+        schema = request["response_format"]["json_schema"]["schema"]
+        self.assertEqual(schema["properties"]["action"]["const"], "answer")
+        self.assertEqual(schema["properties"]["citations"]["maxItems"], 0)
