@@ -1,0 +1,276 @@
+{
+  "kind": "real_neural_inference",
+  "runtime": "llama.cpp",
+  "scenarios": [
+    {
+      "id": "index",
+      "question": "Объясни, зачем нужен индекс и какой у него недостаток.",
+      "expected": "answered",
+      "passed": true,
+      "assessment": {
+        "id": "index",
+        "passed": true,
+        "status": "answered",
+        "expected_status": "answered",
+        "valid_citations": 1,
+        "citations": 1
+      },
+      "seconds": 13.65,
+      "result": {
+        "status": "answered",
+        "answer": "Индексы ускоряют поиск строк по значениям столбцов, но требуют места на диске и замедляют INSERT, UPDATE и DELETE. Составной индекс содержит несколько столбцов, и порядок влияет на поиск.",
+        "citations": [
+          {
+            "source_id": "1:1",
+            "note_id": 1,
+            "title": "Базы данных · Индексы",
+            "excerpt": "Индекс ускоряет поиск строк по значениям столбцов. Индекс требует места на диске и замедляет INSERT, UPDATE и DELETE. Составной индекс содержит несколько столбцов; порядок столбцов влияет на поиск.",
+            "quote": "Индекс ускоряет поиск строк по значениям столбцов. Индекс требует места на диске и замедляет INSERT, UPDATE и DELETE. Составной индекс содержит несколько столбцов; порядок столбцов влияет на поиск."
+          }
+        ],
+        "trace": [
+          {
+            "tool": "search_notes",
+            "ok": true,
+            "query": "индекс, недостаток",
+            "sources": [
+              "1:1"
+            ]
+          }
+        ],
+        "mode": "local"
+      },
+      "model_responses": [
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "local-search-1",
+              "type": "function",
+              "function": {
+                "name": "search_notes",
+                "arguments": "{\"query\": \"индекс, недостаток\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": "{\"answer\": \"Индексы ускоряют поиск строк по значениям столбцов, но требуют места на диске и замедляют INSERT, UPDATE и DELETE. Составной индекс содержит несколько столбцов, и порядок влияет на поиск.\", \"citations\": [{\"source_id\": \"1:1\", \"quote\": \"Индекс ускоряет поиск строк по значениям столбцов. Индекс требует места на диске и замедляет INSERT, UPDATE и DELETE. Составной индекс содержит несколько столбцов; порядок столбцов влияет на поиск.\"}]}"
+        }
+      ]
+    },
+    {
+      "id": "ssh",
+      "question": "Как подключиться к серверу через SSH?",
+      "expected": "answered",
+      "passed": true,
+      "assessment": {
+        "id": "ssh",
+        "passed": true,
+        "status": "answered",
+        "expected_status": "answered",
+        "valid_citations": 1,
+        "citations": 1
+      },
+      "seconds": 11.52,
+      "result": {
+        "status": "answered",
+        "answer": "SSH подключается с помощью команды `ssh user@host`. Закрытые ключи позволяют входить без передачи пароля. Ключи SSH не передаются другим людям.",
+        "citations": [
+          {
+            "source_id": "2:1",
+            "note_id": 2,
+            "title": "Linux · SSH",
+            "excerpt": "SSH обеспечивает защищённое удалённое подключение. Команда ssh user@host подключает пользователя к серверу. Ключи SSH позволяют входить без передачи пароля. Закрытый ключ нельзя передавать другим людям.",
+            "quote": "SSH обеспечивает защищённое удалённое подключение. Команда ssh user@host подключает пользователя к серверу. Ключи SSH позволяют входить без передачи пароля. Закрытый ключ нельзя передавать другим людям."
+          }
+        ],
+        "trace": [
+          {
+            "tool": "search_notes",
+            "ok": true,
+            "query": "ssh подключение к серверу",
+            "sources": [
+              "2:1"
+            ]
+          }
+        ],
+        "mode": "local"
+      },
+      "model_responses": [
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "local-search-1",
+              "type": "function",
+              "function": {
+                "name": "search_notes",
+                "arguments": "{\"query\": \"ssh подключение к серверу\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": "{\"answer\": \"SSH подключается с помощью команды `ssh user@host`. Закрытые ключи позволяют входить без передачи пароля. Ключи SSH не передаются другим людям.\", \"citations\": [{\"source_id\": \"2:1\", \"quote\": \"SSH обеспечивает защищённое удалённое подключение. Команда ssh user@host подключает пользователя к серверу. Ключи SSH позволяют входить без передачи пароля. Закрытый ключ нельзя передавать другим людям.\"}]}"
+        }
+      ]
+    },
+    {
+      "id": "tdd",
+      "question": "Объясни RED GREEN REFACTOR в TDD.",
+      "expected": "answered",
+      "passed": true,
+      "assessment": {
+        "id": "tdd",
+        "passed": true,
+        "status": "answered",
+        "expected_status": "answered",
+        "valid_citations": 1,
+        "citations": 1
+      },
+      "seconds": 11.94,
+      "result": {
+        "status": "answered",
+        "answer": "RED GREEN REFACTOR — это подход, который помогает упростить код, сохраняя тесты. RED: написать тест нового поведения и увидеть его падение. GREEN: реализовать поведение и получить зелёный тест. REFACTOR: упростить код, сохраняя тесты зелёными. SDD фиксирует поведение в спецификации до реализации.",
+        "citations": [
+          {
+            "source_id": "3:1",
+            "note_id": 3,
+            "title": "Разработка · TDD",
+            "excerpt": "TDD — разработка через тестирование. RED: написать тест нового поведения и увидеть его падение. GREEN: реализовать поведение и получить зелёный тест. REFACTOR: упростить код, сохраняя тесты зелёными. SDD фиксирует поведение в спецификации до реализации.",
+            "quote": "SDD фиксирует поведение в спецификации до реализации."
+          }
+        ],
+        "trace": [
+          {
+            "tool": "search_notes",
+            "ok": true,
+            "query": "red green refactor tdd",
+            "sources": [
+              "3:1"
+            ]
+          }
+        ],
+        "mode": "local"
+      },
+      "model_responses": [
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "local-search-1",
+              "type": "function",
+              "function": {
+                "name": "search_notes",
+                "arguments": "{\"query\": \"red green refactor tdd\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": "{\"answer\": \"RED GREEN REFACTOR — это подход, который помогает упростить код, сохраняя тесты. RED: написать тест нового поведения и увидеть его падение. GREEN: реализовать поведение и получить зелёный тест. REFACTOR: упростить код, сохраняя тесты зелёными. SDD фиксирует поведение в спецификации до реализации.\", \"citations\": [{\"source_id\": \"3:1\", \"quote\": \"SDD фиксирует поведение в спецификации до реализации.\"}]}"
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "Как происходит фотосинтез?",
+      "expected": "insufficient_evidence",
+      "passed": true,
+      "assessment": {
+        "id": "unknown",
+        "passed": true,
+        "status": "insufficient_evidence",
+        "expected_status": "insufficient_evidence",
+        "valid_citations": 0,
+        "citations": 0
+      },
+      "seconds": 10.55,
+      "result": {
+        "status": "insufficient_evidence",
+        "answer": "В конспектах недостаточно проверяемых сведений. Добавьте заметку или уточните вопрос.",
+        "citations": [],
+        "trace": [
+          {
+            "tool": "search_notes",
+            "ok": true,
+            "query": "фотосинтез",
+            "sources": []
+          },
+          {
+            "tool": "search_notes",
+            "ok": true,
+            "query": "фотосинтез",
+            "sources": []
+          },
+          {
+            "tool": "search_notes",
+            "ok": true,
+            "query": "фотосинтез",
+            "sources": []
+          }
+        ],
+        "mode": "local"
+      },
+      "model_responses": [
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "local-search-1",
+              "type": "function",
+              "function": {
+                "name": "search_notes",
+                "arguments": "{\"query\": \"фотосинтез\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "local-search-2",
+              "type": "function",
+              "function": {
+                "name": "search_notes",
+                "arguments": "{\"query\": \"фотосинтез\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "local-search-3",
+              "type": "function",
+              "function": {
+                "name": "search_notes",
+                "arguments": "{\"query\": \"фотосинтез\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": "{\"answer\": \"Фотосинтез происходит в результате фотосинтеза, когда свет проникает в ткань, и при этом происходит синтез органических веществ из газов (нитратов и азота) и воды. Это процесс важен для получения энергии для жизненных процессов.\", \"citations\": []}"
+        }
+      ]
+    }
+  ],
+  "model": "Qwen3-0.6B-Q8_0",
+  "mode": "local",
+  "passed": 4,
+  "total": 4
+}

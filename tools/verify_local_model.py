@@ -28,7 +28,7 @@ def main():
     target = ROOT / args.output
     target.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with LocalRuntime(ROOT / args.runtime) as model, tempfile.TemporaryDirectory() as tmp:
+        with LocalRuntime(ROOT / args.runtime, port=0) as model, tempfile.TemporaryDirectory() as tmp:
             report["model"] = model.model
             report["mode"] = model.mode
             kb = KnowledgeBase(Path(tmp) / "notes.sqlite")
